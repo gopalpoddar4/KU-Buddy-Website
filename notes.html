@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notes Management — KU Buddy Admin Panel</title>
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div id="page-content">
+      <section class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <span class="badge badge-primary">Scheduled for Phase 2</span>
+          <h2 class="empty-state-title">Notes Management</h2>
+          <p class="empty-state-desc">
+            Full CRUD management for semesters, subjects, units, and external PDF URLs under
+            <span class="mono">notes/{sem}/{subject}/{unit}/pdfurl</span> will be implemented in Phase 2 once Phase 1 is approved.
+            No PDF uploads or built-in PDF viewer will be added.
+          </p>
+          <a href="dashboard.html" class="btn btn-outline btn-sm" style="margin-top: 8px;">Back to Dashboard</a>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="js/notes.js"></script>
+  </body>
+</html>

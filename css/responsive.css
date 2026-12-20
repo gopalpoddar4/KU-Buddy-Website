@@ -1,0 +1,113 @@
+/* ==========================================================================
+   KU Buddy Admin Panel — Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    width: 260px !important;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .app-shell.mobile-sidebar-open .sidebar {
+    transform: translateX(0);
+  }
+
+  .app-shell.mobile-sidebar-open .sidebar-backdrop {
+    display: block;
+  }
+
+  /* Never hide sidebar text labels inside mobile drawer */
+  .app-shell.sidebar-collapsed .sidebar-brand-text {
+    display: flex;
+  }
+
+  .app-shell.sidebar-collapsed .nav-section-label,
+  .app-shell.sidebar-collapsed .nav-link-text,
+  .app-shell.sidebar-collapsed .nav-pill,
+  .app-shell.sidebar-collapsed .sidebar-user-info,
+  .app-shell.sidebar-collapsed .logout-label {
+    display: initial;
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-user {
+    justify-content: flex-start;
+    padding: 8px 10px;
+  }
+
+  .app-shell.sidebar-collapsed .logout-btn {
+    justify-content: flex-start;
+    padding: 9px 12px;
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-brand {
+    display: flex;
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-header {
+    justify-content: space-between;
+    padding: 16px 14px;
+  }
+
+  .app-shell.sidebar-collapsed .nav-link {
+    justify-content: flex-start;
+    padding: 10px 12px;
+  }
+
+  .desktop-collapse-btn {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .page-content {
+    padding: 16px;
+  }
+
+  .topbar-status-text {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-banner {
+    padding: 20px;
+  }
+
+  .settings-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .login-card {
+    padding: 26px 20px;
+  }
+}

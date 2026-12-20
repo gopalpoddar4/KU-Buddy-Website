@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings — KU Buddy Admin Panel</title>
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div id="page-content">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Appearance</h2>
+            <p class="card-subtitle">Uses the exact KU Buddy Material Design 3 Light &amp; Dark palettes</p>
+          </div>
+        </div>
+        <div class="settings-list">
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Theme Mode</div>
+              <div class="settings-desc">Saved automatically in your browser</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-sm btn-outline" id="theme-light-btn">Light</button>
+              <button type="button" class="btn btn-sm btn-outline" id="theme-dark-btn">Dark</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Sidebar Layout</div>
+              <div class="settings-desc">Switch between expanded and compact desktop sidebar</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-tonal" id="settings-sidebar-toggle">Collapse Sidebar</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Firebase Connection</h2>
+            <p class="card-subtitle">Configured in <span class="mono">js/firebase-config.js</span></p>
+          </div>
+          <span class="badge badge-neutral" id="settings-fb-status">Checking...</span>
+        </div>
+        <div class="settings-list">
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Realtime Database URL</div>
+              <div class="settings-desc mono" id="settings-fb-url">—</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Admin Session</h2>
+            <p class="card-subtitle">Basic initial session backed by the existing <span class="mono">admin/</span> node</p>
+          </div>
+        </div>
+        <div class="settings-list">
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Signed-in Email</div>
+              <div class="settings-desc" id="settings-email">—</div>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Session Started</div>
+              <div class="settings-desc" id="settings-login-time">—</div>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Sign Out</div>
+              <div class="settings-desc">Clears your saved login session from this browser</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" id="settings-logout-btn">Log out</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="alert alert-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div>
+          <strong>Security note:</strong> The current login checks credentials against the existing <span class="mono">admin/</span> node directly in Realtime Database for initial setup only. Only the email and login timestamp are stored in <span class="mono">localStorage</span> (never the password). Avoid making database write rules publicly open.
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="js/settings.js"></script>
+  </body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — KU Buddy Admin Panel</title>
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div id="page-content">
+      <div class="alert alert-warning hidden" id="firebase-setup-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>
+          <strong>Firebase is not configured yet.</strong> Open
+          <span class="mono">js/firebase-config.js</span> and replace the placeholder values with your Firebase Web App configuration to load live statistics.
+        </div>
+      </div>
+
+      <div class="alert alert-error hidden" id="dashboard-error-banner" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <span id="dashboard-error-text"></span>
+      </div>
+
+      <section class="welcome-banner">
+        <div>
+          <h2 class="welcome-title">Welcome back to KU Buddy Admin</h2>
+          <p class="welcome-subtitle">
+            Signed in as <strong id="welcome-email">Administrator</strong> &middot; Live overview from Firebase Realtime Database
+          </p>
+        </div>
+        <div class="welcome-actions">
+          <a href="notes.html" class="btn btn-banner btn-sm">Manage Notes</a>
+          <a href="notice.html" class="btn btn-banner btn-sm">Manage Notice</a>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Database statistics">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Total Semesters</div>
+            <div class="stat-value" id="stat-semesters">...</div>
+            <div class="stat-hint">Nodes under <span class="mono">notes/</span></div>
+          </div>
+          <span class="stat-icon primary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+        </div>
+
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Total Subjects</div>
+            <div class="stat-value" id="stat-subjects">...</div>
+            <div class="stat-hint">Across all semesters</div>
+          </div>
+          <span class="stat-icon tertiary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+        </div>
+
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Notes / PDF Entries</div>
+            <div class="stat-value" id="stat-pdfs">...</div>
+            <div class="stat-hint">Entries with <span class="mono">pdfurl</span></div>
+          </div>
+          <span class="stat-icon secondary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          </span>
+        </div>
+
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Current Notice</div>
+            <div class="stat-value stat-value-text" id="stat-notice-status">...</div>
+            <div class="stat-hint">Root-level <span class="mono">notice</span> string</div>
+          </div>
+          <span class="stat-icon primary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          </span>
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Content Overview by Semester</h2>
+              <p class="card-subtitle">Live counts fetched directly from <span class="mono">notes/</span></p>
+            </div>
+            <a href="notes.html" class="btn btn-tonal btn-sm">Open Notes</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Semester</th>
+                  <th>Subjects</th>
+                  <th>Units</th>
+                  <th>PDF Entries</th>
+                </tr>
+              </thead>
+              <tbody id="content-summary-body">
+                <tr>
+                  <td colspan="4" class="loading-text">Loading semester statistics...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="form-hint" style="margin-top: 12px;">
+            Note: The existing Android database schema does not store per-entry update timestamps, so recently updated content is summarized from the live <span class="mono">notes/</span> hierarchy without altering it.
+          </p>
+        </section>
+
+        <div class="stack">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Current Notice</h2>
+                <p class="card-subtitle">Synced with root-level <span class="mono">notice</span></p>
+              </div>
+              <a href="notice.html" class="btn btn-outline btn-sm">Edit</a>
+            </div>
+            <div class="notice-box empty" id="current-notice-box">Loading current notice...</div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Quick Navigation</h2>
+                <p class="card-subtitle">Jump to a management page</p>
+              </div>
+            </div>
+            <div class="quick-actions">
+              <a href="notes.html" class="quick-action-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>Notes</span>
+              </a>
+              <a href="notice.html" class="quick-action-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                <span>Notice</span>
+              </a>
+              <a href="syllabus.html" class="quick-action-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+                <span>Syllabus</span>
+              </a>
+              <a href="pyq.html" class="quick-action-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>PYQ</span>
+              </a>
+              <a href="videos.html" class="quick-action-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><polygon points="22 7 17 12 22 17 22 7"/></svg>
+                <span>Videos</span>
+              </a>
+              <a href="settings.html" class="quick-action-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4"/></svg>
+                <span>Settings</span>
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="js/dashboard.js"></script>
+  </body>
+</html>
