@@ -22,13 +22,14 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
+  apiKey: "AIzaSyDh1F3tsLS0cSIGQxAupM1f9bWIclG0hZo",
+  authDomain: "ku-buddy.firebaseapp.com",
+  databaseURL: "https://ku-buddy-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ku-buddy",
+  storageBucket: "ku-buddy.firebasestorage.app",
+  messagingSenderId: "318343535200",
+  appId: "1:318343535200:web:9d368d6cd1b5e1366f0105",
+  measurementId: "G-JK2BDHR782"
 };
 
 /**
