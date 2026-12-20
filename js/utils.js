@@ -191,3 +191,78 @@ export function formatDateTime(isoString) {
     minute: "2-digit",
   });
 }
+
+/**
+ * Validate a Firebase Realtime Database node key (semester, subject, or unit).
+ * Rejects empty strings, forbidden characters (. # $ [ ] /), control chars,
+ * and overly long keys. Returns { ok: boolean, value?: string, error?: string }.
+ */
+export function validateRtdbKey(rawValue, label = "Name") {
+  const value = String(rawValue ?? "").trim();
+  if (!value) {
+    return { ok: false, error: `${label} is required.` };
+  }
+  if (value.length > 200) {
+    return { ok: false, error: `${label} must be 200 characters or fewer.` };
+  }
+  // Firebase RTDB forbids: . $ # [ ] / and ASCII control characters (0-31, 127)
+  if (/[.#$\[\]/]/.test(value)) {
+    return {
+      ok: false,
+      error: `${label} cannot contain Firebase reserved characters: . # $ [ ] /`,
+    };
+  }
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 31 || code === 127) {
+      return { ok: false, error: `${label} contains invalid control characters.` };
+    }
+  }
+  return { ok: true, value };
+}
+
+/**
+ * Validate an external HTTP/HTTPS URL string.
+ * Returns { ok: boolean, value?: string, error?: string }.
+ */
+export function validateHttpUrl(rawUrl, { required = true } = {}) {
+  const value = String(rawUrl ?? "").trim();
+  if (!value) {
+    if (!required) {
+      return { ok: true, value: "" };
+    }
+    return { ok: false, error: "PDF URL is required." };
+  }
+  if (/\s/.test(value)) {
+    return { ok: false, error: "PDF URL cannot contain spaces." };
+  }
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return {
+      ok: false,
+      error: "Enter a valid URL starting with https:// or http://",
+    };
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return { ok: false, error: "PDF URL must start with https:// or http://" };
+  }
+  if (!parsed.hostname) {
+    return { ok: false, error: "PDF URL must include a valid domain name." };
+  }
+  return { ok: true, value };
+}
+
+/**
+ * Check if a candidate key collides (case-insensitive) with existing keys.
+ */
+export function hasDuplicateKey(existingKeys, candidateKey, ignoreKey = null) {
+  const target = candidateKey.toLowerCase();
+  const ignored = ignoreKey ? ignoreKey.toLowerCase() : null;
+  return existingKeys.some((key) => {
+    const lower = key.toLowerCase();
+    if (ignored && lower === ignored) return false;
+    return lower === target;
+  });
+}

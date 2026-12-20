@@ -11,21 +11,257 @@
   </head>
   <body>
     <div id="page-content">
+      <div class="alert alert-warning hidden" id="notes-setup-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>
+          <strong>Firebase is not configured yet.</strong> Open
+          <span class="mono">js/firebase-config.js</span> and replace the placeholder values with your Firebase Web App configuration to manage notes.
+        </div>
+      </div>
+
+      <div class="alert alert-error hidden" id="notes-error-banner" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <span id="notes-error-text"></span>
+      </div>
+
+      <!-- Semester Selector -->
       <section class="card">
-        <div class="empty-state">
-          <div class="empty-state-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <div class="card-header" style="margin-bottom: 12px;">
+          <div>
+            <h2 class="card-title">Select Semester</h2>
+            <p class="card-subtitle">
+              Empty semesters are not created in Firebase until a subject is added.
+            </p>
           </div>
-          <span class="badge badge-primary">Scheduled for Phase 2</span>
-          <h2 class="empty-state-title">Notes Management</h2>
-          <p class="empty-state-desc">
-            Full CRUD management for semesters, subjects, units, and external PDF URLs under
-            <span class="mono">notes/{sem}/{subject}/{unit}/pdfurl</span> will be implemented in Phase 2 once Phase 1 is approved.
-            No PDF uploads or built-in PDF viewer will be added.
-          </p>
-          <a href="dashboard.html" class="btn btn-outline btn-sm" style="margin-top: 8px;">Back to Dashboard</a>
+          <button type="button" class="btn btn-primary btn-sm" id="add-subject-top-btn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Subject</span>
+          </button>
+        </div>
+        <div class="semester-tabs" id="semester-tabs" role="tablist" aria-label="Semesters">
+          <span class="loading-text">Loading semesters...</span>
         </div>
       </section>
+
+      <!-- Master-Detail Notes Workspace -->
+      <div class="notes-layout">
+        <!-- Left Panel: Subjects -->
+        <section class="card" aria-labelledby="subjects-heading">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <div>
+              <h2 class="card-title" id="subjects-heading">Subjects</h2>
+              <p class="card-subtitle" id="subjects-subtitle">Select a semester to view subjects</p>
+            </div>
+          </div>
+
+          <div class="notes-toolbar">
+            <input
+              type="search"
+              id="subject-search"
+              class="form-input"
+              placeholder="Filter subjects..."
+              aria-label="Filter subjects"
+            />
+          </div>
+
+          <div class="subject-list" id="subject-list">
+            <div class="loading-text">Loading subjects...</div>
+          </div>
+        </section>
+
+        <!-- Right Panel: Units & PDF URLs -->
+        <section class="card" aria-labelledby="units-heading">
+          <div class="header-row-wrap" style="margin-bottom: 16px;">
+            <div style="min-width: 0;">
+              <h2 class="card-title" id="units-heading">Units &amp; PDF URLs</h2>
+              <p class="card-subtitle" id="units-subtitle">Select a subject to manage its units and external PDF URLs</p>
+              <div class="path-pill mono hidden" id="active-path-pill" style="margin-top: 8px;"></div>
+            </div>
+            <div class="panel-header-actions hidden" id="subject-detail-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="rename-subject-btn">
+                Rename Subject
+              </button>
+              <button type="button" class="btn btn-outline btn-sm text-error" id="delete-subject-btn">
+                Delete Subject
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="add-unit-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Add Unit</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="units-container">
+            <div class="empty-state" style="padding: 36px 16px;">
+              <div class="empty-state-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </div>
+              <h3 class="empty-state-title">No Subject Selected</h3>
+              <p class="empty-state-desc">
+                Choose a subject from the left list, or click <strong>Add Subject</strong> to create a new subject with one or more units.
+              </p>
+            </div>
+          </div>
+
+          <p class="form-hint" style="margin-top: 14px;">
+            External PDF URLs only &mdash; files are stored outside Firebase and opened by the KU Buddy Android app. No PDF viewer or file upload is used here.
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <!-- Modal: Add Subject (supports multiple units) -->
+    <div class="modal-backdrop hidden" id="add-subject-modal" role="dialog" aria-modal="true" aria-labelledby="add-subject-modal-title">
+      <div class="modal-dialog modal-dialog-lg">
+        <div class="modal-header-row">
+          <h3 class="modal-title" id="add-subject-modal-title" style="margin: 0;">Add New Subject</h3>
+          <button type="button" class="btn-icon btn-icon-sm" data-close-modal="add-subject-modal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <form id="add-subject-form" novalidate style="display: flex; flex-direction: column; min-height: 0;">
+          <div class="modal-body-scroll">
+            <div class="alert alert-error hidden" id="add-subject-error" role="alert" style="margin-bottom: 14px;">
+              <span id="add-subject-error-text"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="add-subject-semester">Semester</label>
+              <select id="add-subject-semester" class="form-select" required></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="add-subject-name">Subject Name</label>
+              <input
+                type="text"
+                id="add-subject-name"
+                class="form-input"
+                placeholder="e.g., Computer Network (BSc IT MJ-10)"
+                maxlength="200"
+                required
+              />
+              <span class="form-hint">Used directly as the Firebase node key. Avoid <span class="mono">. # $ [ ] /</span></span>
+            </div>
+
+            <div class="unit-draft-header">
+              <span class="form-label">Units &amp; PDF URLs</span>
+              <button type="button" class="btn btn-tonal btn-sm" id="add-draft-unit-btn">
+                + Add Another Unit
+              </button>
+            </div>
+            <div class="unit-draft-list" id="unit-draft-list"></div>
+            <span class="form-hint" style="display: block; margin-top: 8px;">
+              Each unit is saved as <span class="mono">{unit}/pdfurl</span> to match the Android app. PDF URL may be left blank and added later.
+            </span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="add-subject-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="add-subject-submit-btn">Save Subject</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Rename Subject -->
+    <div class="modal-backdrop hidden" id="rename-subject-modal" role="dialog" aria-modal="true" aria-labelledby="rename-subject-modal-title">
+      <div class="modal-dialog">
+        <div class="modal-header-row">
+          <h3 class="modal-title" id="rename-subject-modal-title" style="margin: 0;">Rename Subject</h3>
+          <button type="button" class="btn-icon btn-icon-sm" data-close-modal="rename-subject-modal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <form id="rename-subject-form" novalidate>
+          <div class="alert alert-error hidden" id="rename-subject-error" role="alert" style="margin-bottom: 14px;">
+            <span id="rename-subject-error-text"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="rename-subject-name">New Subject Name</label>
+            <input type="text" id="rename-subject-name" class="form-input" maxlength="200" required />
+            <span class="form-hint">
+              All units and PDF URLs under this subject will be moved atomically. Other subjects remain untouched.
+            </span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="rename-subject-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="rename-subject-submit-btn">Save Name</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Add Unit -->
+    <div class="modal-backdrop hidden" id="add-unit-modal" role="dialog" aria-modal="true" aria-labelledby="add-unit-modal-title">
+      <div class="modal-dialog">
+        <div class="modal-header-row">
+          <h3 class="modal-title" id="add-unit-modal-title" style="margin: 0;">Add Unit</h3>
+          <button type="button" class="btn-icon btn-icon-sm" data-close-modal="add-unit-modal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <form id="add-unit-form" novalidate>
+          <div class="alert alert-error hidden" id="add-unit-error" role="alert" style="margin-bottom: 14px;">
+            <span id="add-unit-error-text"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="add-unit-name">Unit Name</label>
+            <input type="text" id="add-unit-name" class="form-input" placeholder="e.g., Unit - 1" maxlength="200" required />
+            <span class="form-hint">Avoid Firebase reserved characters: <span class="mono">. # $ [ ] /</span></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="add-unit-url">PDF URL (Optional)</label>
+            <input type="url" id="add-unit-url" class="form-input mono" placeholder="https://example.com/unit-1.pdf" />
+            <span class="form-hint">Must start with <span class="mono">https://</span> or <span class="mono">http://</span> if provided.</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="add-unit-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="add-unit-submit-btn">Add Unit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Edit Unit / PDF URL -->
+    <div class="modal-backdrop hidden" id="edit-unit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-unit-modal-title">
+      <div class="modal-dialog">
+        <div class="modal-header-row">
+          <h3 class="modal-title" id="edit-unit-modal-title" style="margin: 0;">Edit Unit &amp; PDF URL</h3>
+          <button type="button" class="btn-icon btn-icon-sm" data-close-modal="edit-unit-modal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <form id="edit-unit-form" novalidate>
+          <div class="alert alert-error hidden" id="edit-unit-error" role="alert" style="margin-bottom: 14px;">
+            <span id="edit-unit-error-text"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="edit-unit-name">Unit Name</label>
+            <input type="text" id="edit-unit-name" class="form-input" maxlength="200" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="edit-unit-url">PDF URL</label>
+            <input type="url" id="edit-unit-url" class="form-input mono" placeholder="https://example.com/unit-1.pdf" />
+            <span class="form-hint">Leave blank to store an empty <span class="mono">pdfurl</span> string and keep the unit.</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="edit-unit-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="edit-unit-submit-btn">Save Changes</button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <script type="module" src="js/notes.js"></script>

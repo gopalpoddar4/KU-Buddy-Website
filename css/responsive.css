@@ -10,6 +10,18 @@
   .dashboard-grid {
     grid-template-columns: 1fr;
   }
+
+  .notes-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .notice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .subject-list {
+    max-height: 300px;
+  }
 }
 
 @media (max-width: 860px) {
@@ -109,5 +121,13 @@
 
   .login-card {
     padding: 26px 20px;
+  }
+
+  .unit-draft-row {
+    grid-template-columns: 1fr;
+  }
+
+  .unit-draft-row .btn-icon-danger {
+    justify-self: end;
   }
 }

@@ -61,8 +61,8 @@ All links and assets use relative paths so the site works cleanly at `https://<u
 ## Current Status
 
 - **Phase 1 (Complete):** Static multipage structure, Firebase CDN integration, basic `admin/` login/logout with session persistence, protected routes, collapsible sidebar, Light/Dark KU Buddy Material Design 3 theme, live Dashboard statistics, Settings page, and placeholder pages.
-- **Phase 2 (Pending approval):** Notes Management CRUD (`notes/{sem}/{subject}/{unit}/pdfurl`).
-- **Phase 3 (Pending approval):** Notice Management (root-level `notice` string).
+- **Phase 2 (Complete):** Notes Management CRUD (`notes/{sem}/{subject}/{unit}/pdfurl`) — semester tabs (`sem1`–`sem6`), subject search/add/rename/delete (with multi-unit creation), unit add/edit/delete, and external PDF URL add/edit/clear without any PDF viewer or file upload.
+- **Phase 3 (Complete):** Notice Management (root-level `notice` string) — live published notice display, editor with character counter, text preview, confirmation dialogs, publish, reset, and clear (`""` empty string).
 - **Phase 4 (Pending approval):** Final testing, responsive audit, and deployment verification.
 
 ## Security Note

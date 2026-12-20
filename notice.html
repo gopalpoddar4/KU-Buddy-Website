@@ -11,19 +11,103 @@
   </head>
   <body>
     <div id="page-content">
-      <section class="card">
-        <div class="empty-state">
-          <div class="empty-state-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-          </div>
-          <span class="badge badge-primary">Scheduled for Phase 3</span>
-          <h2 class="empty-state-title">Notice Management</h2>
-          <p class="empty-state-desc">
-            Editing, publishing, and clearing the root-level <span class="mono">notice</span> string with confirmation dialogs will be implemented in Phase 3 while preserving full KU Buddy Android app compatibility.
-          </p>
-          <a href="dashboard.html" class="btn btn-outline btn-sm" style="margin-top: 8px;">Back to Dashboard</a>
+      <div class="alert alert-warning hidden" id="notice-setup-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>
+          <strong>Firebase is not configured yet.</strong> Open
+          <span class="mono">js/firebase-config.js</span> and replace the placeholder values with your Firebase Web App configuration to manage the app notice.
         </div>
+      </div>
+
+      <div class="alert alert-error hidden" id="notice-error-banner" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <span id="notice-error-text"></span>
+      </div>
+
+      <!-- Current Notice Display -->
+      <section class="card" aria-labelledby="current-notice-heading">
+        <div class="card-header" style="margin-bottom: 12px;">
+          <div>
+            <h2 class="card-title" id="current-notice-heading">Currently Published Notice</h2>
+            <p class="card-subtitle">
+              Root-level string node: <span class="mono">notice</span>
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="badge badge-neutral" id="notice-status-badge">Loading...</span>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="load-current-btn">
+              Load into Editor
+            </button>
+          </div>
+        </div>
+        <div class="notice-box empty" id="published-notice-display">Loading current notice...</div>
+        <p class="form-hint" id="published-notice-chars" style="margin-top: 8px;"></p>
       </section>
+
+      <!-- Edit & Preview Grid -->
+      <div class="notice-grid">
+        <section class="card" aria-labelledby="edit-notice-heading">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <div>
+              <h2 class="card-title" id="edit-notice-heading">Edit Notice</h2>
+              <p class="card-subtitle">Update the announcement text shown inside the KU Buddy Android app</p>
+            </div>
+            <span class="badge badge-warning hidden" id="notice-unsaved-badge" style="background-color: var(--md-secondary-container); color: var(--md-on-surface);">
+              Unsaved changes
+            </span>
+          </div>
+
+          <form id="notice-form" novalidate>
+            <div class="alert alert-error hidden" id="notice-form-error" role="alert" style="margin-bottom: 14px;">
+              <span id="notice-form-error-text"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="notice-textarea">Notice Message</label>
+              <textarea
+                id="notice-textarea"
+                class="form-textarea"
+                rows="6"
+                placeholder="Write the announcement message for KU Buddy users..."
+                disabled
+              ></textarea>
+              <div class="notice-editor-footer">
+                <div class="notice-meta-row">
+                  <span id="editor-char-count">0 characters</span>
+                </div>
+                <span class="form-hint">Saved strictly as a plain string at <span class="mono">/notice</span></span>
+              </div>
+            </div>
+
+            <div class="notice-actions" style="justify-content: space-between; margin-top: 8px;">
+              <div class="notice-actions">
+                <button type="submit" class="btn btn-primary" id="publish-notice-btn" disabled>
+                  Publish Notice
+                </button>
+                <button type="button" class="btn btn-outline" id="reset-notice-btn" disabled>
+                  Reset
+                </button>
+              </div>
+              <button type="button" class="btn btn-danger" id="clear-notice-btn" disabled>
+                Clear Notice
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="preview-notice-heading">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <div>
+              <h2 class="card-title" id="preview-notice-heading">Text Preview</h2>
+              <p class="card-subtitle">Preview how your message will read before publishing</p>
+            </div>
+          </div>
+          <div class="notice-box empty" id="notice-preview-box">Your notice preview will appear here as you type.</div>
+          <p class="form-hint" style="margin-top: 12px;">
+            Clearing a notice saves an empty string (<span class="mono">""</span>) so the <span class="mono">notice</span> node remains a string type for the existing Android app.
+          </p>
+        </section>
+      </div>
     </div>
 
     <script type="module" src="js/notice.js"></script>
